@@ -1,97 +1,25 @@
-// Aplicación Principal
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
-import Navbar from './components/Navbar';
-import LoginPage from './pages/LoginPage';
-import AdminPage from './pages/AdminPage';
-import InventoryPage from './pages/InventoryPage';
-import POSPage from './pages/POSPage';
-import VendorsPage from './pages/VendorsPage';
-import DashboardPage from './pages/DashboardPage';
-import OrdersPage from './pages/OrdersPage';
-import CheckoutPage from './pages/CheckoutPage';
-import './App.css';
-
 function AppContent() {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-xl text-gray-600">Cargando...</p>
-      </div>
-    );
-  }
+  // --- BYPASS: Simulamos que siempre estamos autenticados ---
+  const isAuthenticated = true; 
+  const loading = false;
 
   return (
     <div className="App">
-      {isAuthenticated && <Navbar />}
+      <Navbar /> {/* Mostramos la Navbar siempre */}
       <Routes>
-        <Route path="/login" element={isAuthenticated ? <Navigate to="/pos" /> : <LoginPage />} />
+        {/* Ahora estas rutas funcionarán sin pedir login */}
+        <Route path="/login" element={<Navigate to="/pos" />} />
+        <Route path="/pos" element={<POSPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/inventory" element={<InventoryPage />} />
+        <Route path="/vendors" element={<VendorsPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         
-        {/* Rutas públicas (clientes) */}
-        <Route path="/pos" element={isAuthenticated ? <POSPage /> : <Navigate to="/login" />} />
-        <Route path="/checkout" element={isAuthenticated ? <CheckoutPage /> : <Navigate to="/login" />} />
-        
-        {/* Rutas privadas (admin) */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute>
-              <AdminPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders"
-          element={
-            <ProtectedRoute>
-              <OrdersPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/inventory"
-          element={
-            <ProtectedRoute>
-              <InventoryPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/vendors"
-          element={
-            <ProtectedRoute>
-              <VendorsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        
-        {/* Ruta por defecto */}
-        <Route path="/" element={<Navigate to={isAuthenticated ? '/pos' : '/login'} />} />
+        {/* Ruta por defecto te lleva a la tienda */}
+        <Route path="/" element={<Navigate to="/pos" />} />
       </Routes>
     </div>
   );
 }
-
-function App() {
-  return (
-    <Router>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
-    </Router>
-  );
-}
-
-export default App;
